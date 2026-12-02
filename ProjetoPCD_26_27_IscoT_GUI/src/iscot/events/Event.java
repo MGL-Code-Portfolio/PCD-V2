@@ -6,8 +6,10 @@ import iscot.enums.Type;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 
-public abstract class Event {
+public abstract class Event implements java.io.Serializable{
     private static final DateTimeFormatter DTF = DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm:ss");
+
+    private static final long serialVersionUID = 1L;
 
     private Areas area;
     private LocalDateTime timestamp;
