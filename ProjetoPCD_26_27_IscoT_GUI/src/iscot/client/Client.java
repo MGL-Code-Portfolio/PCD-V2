@@ -13,8 +13,6 @@ import java.io.ObjectOutputStream;
 import java.net.Socket;
 import java.net.SocketException;
 
-import static java.lang.System.out;
-
 public abstract class Client {
     private String serverAddress;
     private int serverPort;
@@ -41,42 +39,34 @@ public abstract class Client {
     protected abstract void createGUI();
 
     public void connect() throws IOException{
-
         socket = new Socket(serverAddress, serverPort);
+
         out = new ObjectOutputStream(socket.getOutputStream());
-            out.flush();
+        out.flush();
+
         in = new ObjectInputStream(socket.getInputStream());
             System.out.println("ligado ao servidor " + serverAddress + ":" + serverPort);
     }
 
-
-    public void register()
-            throws IOException, ClassNotFoundException {
-
-        RegistrationEvent event =
-                new RegistrationEvent(area, type);
+    public void register() throws IOException, ClassNotFoundException {
+        RegistrationEvent event = new RegistrationEvent(area, type);
 
         out.writeObject(event);
         out.flush();
 
         Object response = in.readObject();
 
-        if (response instanceof String id && !id.isBlank() && !id.startsWith("ERROR:")) {
+        if (response instanceof String id && !id.isBlank()
+                && !id.startsWith("ERROR:")) {
             deviceId = id;
 
-            System.out.println(
-                    "Dispositivo registado com ID: " + deviceId
-            );
+            System.out.println("Dispositivo registado com ID: " + deviceId);
         } else {
-            throw new IOException(
-                    "Resposta de registo inválida"
-            );
+            throw new IOException("Resposta de registo inválida");
         }
     }
 
-    public synchronized void sendEvent(Event event)
-            throws IOException {
-
+    public synchronized void sendEvent(Event event) throws IOException {
         if (socket == null || socket.isClosed()
                 || out == null || deviceId == null) {
 
@@ -92,77 +82,56 @@ public abstract class Client {
 
 
     private void receiveEvents() {
-
         try {
             while (!socket.isClosed()) {
 
                 Object obj = in.readObject();
 
                 if (obj instanceof Event event) {
-
-                    System.out.println(
-                            "Evento recebido: " + event);
+                    System.out.println("Evento recebido: " + event);
 
                     handleEvent(event);
-
                 } else {
-                    System.out.println(
-                            "Mensagem desconhecida: " + obj);
+                    System.out.println("Mensagem desconhecida: " + obj);
                 }
             }
 
         } catch (EOFException | SocketException e) {
-
-            System.out.println(
-                    "Ligação ao servidor terminada.");
+            System.out.println("Ligação ao servidor terminada.");
 
         } catch (IOException | ClassNotFoundException e) {
-
-            System.err.println(
-                    "Erro ao receber eventos: " +
-                            e.getMessage());
+            System.err.println("Erro ao receber eventos: " + e.getMessage());
 
         } finally {
             try {
                 disconnect();
             } catch (IOException e) {
-                System.err.println(
-                        "Erro ao fechar ligação: " +
-                                e.getMessage());
+                System.err.println("Erro ao fechar ligação: " + e.getMessage());
             }
         }
     }
 
-
-
     protected void handleEvent(Event event){
-
         System.out.println("A processar evento: " + event);
     }
 
     public void disconnect() throws IOException {
-
         if (socket != null && !socket.isClosed()) {
             socket.close();
         }
     }
 
-
     public void start() {
-
         try {
             connect();
-
             register();
 
             SwingUtilities.invokeLater(this::createGUI);
 
             Thread receiver = new Thread(this::receiveEvents,"Receiver-" + deviceId);
-
             receiver.start();
 
         } catch (IOException | ClassNotFoundException e) {
-
             System.err.println("Erro ao iniciar cliente: " + e.getMessage());
 
             try {

@@ -7,12 +7,9 @@ import iscot.enums.Areas;
 import iscot.client.gui.VentilatorIcon;
 
 public class Ventilator extends Actuator {
-
 	private VentilatorIcon ventilator;
 
-	public Ventilator(String serverAddress,
-					  int serverPort,
-					  Areas area) {
+	public Ventilator(String serverAddress, int serverPort, Areas area) {
 		super(serverAddress, serverPort, area);
 	}
 
@@ -33,23 +30,5 @@ public class Ventilator extends Actuator {
 		ventilator.repaint();
 
 		System.out.println("Ventilador ligado");
-	}
-
-	public static void main(String[] args) {
-
-		if (args.length != 3) {
-			System.err.println("Invalid arguments!");
-			return;
-		}
-
-		Areas area = Areas.valueOf(args[2]);
-
-		Ventilator ventilator = new Ventilator(
-				args[0],
-				Integer.parseInt(args[1]),
-				area
-		);
-
-		ventilator.createGUI();
 	}
 }

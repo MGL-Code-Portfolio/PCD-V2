@@ -12,7 +12,6 @@ import java.util.UUID;
 
 
 public class ClientHandler implements Runnable{
-
     private final Socket socket;
 
     public ClientHandler(Socket socket){
@@ -21,42 +20,33 @@ public class ClientHandler implements Runnable{
 
     @Override
     public void run(){
-
         try (Socket connection = socket){
 
             ObjectOutputStream out = new ObjectOutputStream(connection.getOutputStream());
-
             out.flush();
 
             ObjectInputStream in = new ObjectInputStream(connection.getInputStream());
-
             Object obj = in.readObject();
 
             if (!(obj instanceof RegistrationEvent)) {
-
                 out.writeObject("ERROR: Registo inválido");
                 out.flush();
 
                 return;
             }
 
-            RegistrationEvent registration =
-                    (RegistrationEvent) obj;
+            RegistrationEvent registration = (RegistrationEvent) obj;
 
-            if (registration.getArea() == null
-                    || registration.getType() == null) {
-
+            if (registration.getArea() == null || registration.getType() == null) {
                 out.writeObject("ERROR: Registo inválido");
                 out.flush();
 
                 return;
             }
 
-            String deviceId =
-                    UUID.randomUUID().toString();
+            String deviceId = UUID.randomUUID().toString();
 
-            System.out.println(
-                    "Novo dispositivo registado!");
+            System.out.println("Novo dispositivo registado!");
 
             System.out.println(registration);
             System.out.println("ID: " + deviceId);
@@ -66,42 +56,28 @@ public class ClientHandler implements Runnable{
 
             // FASE 5 - Receber eventos
             while (true) {
-
                 Object message = in.readObject();
 
                 if (message instanceof Event) {
-
                     Event event = (Event) message;
-
-                    System.out.println(
-                            "Evento recebido do cliente " +
-                                    deviceId + ": " + event);
+                    System.out.println("Evento recebido do cliente " + deviceId + ": " + event);
 
                     // Teste temporário:
                     // devolver o evento ao mesmo cliente
                     out.writeObject(event);
                     out.flush();
 
-                    System.out.println(
-                            "Evento devolvido ao cliente " +
-                                    deviceId);
-
+                    System.out.println("Evento devolvido ao cliente " + deviceId);
                 } else {
-
-                    System.out.println(
-                            "Mensagem desconhecida recebida.");
+                    System.out.println("Mensagem desconhecida recebida.");
                 }
             }
 
         } catch (EOFException e) {
-
             System.out.println("Cliente desligado.");
 
         } catch (IOException | ClassNotFoundException e) {
-
-            System.err.println(
-                    "Erro na ligação: " +
-                            e.getMessage());
+            System.err.println("Erro na ligação: " + e.getMessage());
         }
     }
 }

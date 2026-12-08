@@ -4,19 +4,15 @@ import java.io.IOException;
 import java.net.ServerSocket;
 import java.net.Socket;
 
-
 public class Server {
+    private static final int PORT = 12345;
 
     public static void main(String[] args) {
+        try (ServerSocket server = new ServerSocket(PORT)) {
 
-        int port = 12345;
-
-        try (ServerSocket server = new ServerSocket(port)) {
-
-            System.out.println("Servidor IscoT inicializado na porta " + port);
+            System.out.println("Servidor IscoT inicializado na porta " + PORT);
 
             while (true) {
-
                 Socket socket = server.accept();
 
                 System.out.println("Novo clinte ligado");
@@ -29,7 +25,6 @@ public class Server {
 
         } catch (IOException e) {
             e.printStackTrace();
-
         }
     }
 }

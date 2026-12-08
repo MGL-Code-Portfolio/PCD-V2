@@ -13,35 +13,23 @@ import iscot.enums.Areas;
 import iscot.enums.Type;
 
 public abstract class Actuator extends Client {
-
     protected final Areas area;
 
-    protected Actuator(String serverAddress,
-                       int serverPort,
-                       Areas area) {
-
+    protected Actuator(String serverAddress, int serverPort, Areas area) {
         super(serverAddress, serverPort, area, Type.ACTUATOR);
         this.area = area;
     }
 
-    // Cada atuador define o seu componente gráfico
     protected abstract JComponent createComponent();
 
-    // Cada atuador define o seu nome
     protected abstract String getActuatorName();
 
-    // Cada atuador define a sua simulação
     protected abstract void simulate();
 
-    // Método comum a todos os atuadores
     public void createGUI() {
+        JFrame janela = new JFrame(getActuatorName() + " em " + area);
 
-        JFrame janela =
-                new JFrame(getActuatorName() + " em " + area);
-
-        janela.setDefaultCloseOperation(
-                JFrame.DISPOSE_ON_CLOSE
-        );
+        janela.setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);
 
         JPanel painel = new JPanel(new BorderLayout());
 
