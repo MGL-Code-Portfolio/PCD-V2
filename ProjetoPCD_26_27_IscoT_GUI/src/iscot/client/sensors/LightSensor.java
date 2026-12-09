@@ -6,20 +6,9 @@ import iscot.events.sensor_events.LightSensorEvent;
 import iscot.events.sensor_events.SensorEvent;
 
 public class LightSensor extends Sensor {
-    public double value;
 
-    public LightSensor(String serverAddress, int serverPort, Areas area, double value) {
+    public LightSensor(String serverAddress, int serverPort, Areas area) {
         super(serverAddress, serverPort, area);
-        this.value = value;
-    }
-
-    public double getValue() { return value; }
-
-    @Override
-    protected SensorControl createSensorControl() {
-        return new SensorControl("", "", "",
-                0, 2000, 10, 30,
-                this::onValueChanged);
     }
 
     protected SensorEvent createSensorEvent(double value) {
@@ -28,7 +17,6 @@ public class LightSensor extends Sensor {
 
     @Override
     protected void onValueChanged(double value) {
-        this.value = value;
         super.onValueChanged(value);
     }
 

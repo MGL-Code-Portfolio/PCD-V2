@@ -23,12 +23,4 @@ public class Irrigator extends Actuator {
     protected String getActuatorName() {
         return "Irrigador";
     }
-
-    @Override
-    protected void simulate() {
-        irrigator.setAtivo(true);
-        irrigator.repaint();
-
-        System.out.println("Rega ativada");
-    }
 }

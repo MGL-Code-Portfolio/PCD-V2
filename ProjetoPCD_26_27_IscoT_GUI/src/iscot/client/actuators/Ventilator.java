@@ -23,12 +23,4 @@ public class Ventilator extends Actuator {
 	protected String getActuatorName() {
 		return "Ventilador";
 	}
-
-	@Override
-	protected void simulate() {
-		ventilator.setAtivo(true);
-		ventilator.repaint();
-
-		System.out.println("Ventilador ligado");
-	}
 }

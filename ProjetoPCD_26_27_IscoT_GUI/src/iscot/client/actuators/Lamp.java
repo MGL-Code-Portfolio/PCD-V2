@@ -8,8 +8,6 @@ import iscot.enums.Areas;
 import iscot.events.Event;
 import iscot.events.high_level.AreaLightingOrderEvent;
 
-import java.io.IOException;
-
 public class Lamp extends Actuator {
     private LightIcon lamp;
 
@@ -26,16 +24,6 @@ public class Lamp extends Actuator {
     @Override
     protected String getActuatorName() {
         return "Lâmpada";
-    }
-
-    @Override
-    protected void simulate() {
-        AreaLightingOrderEvent evento = new AreaLightingOrderEvent(area, true);
-
-        System.out.println(evento);
-
-        lamp.setLigada(evento.getIsOn());
-        lamp.repaint();
     }
 
     //Isto permite que a mesma Lamp consiga receber diferentes objetos, mas apenas reaja aos eventos

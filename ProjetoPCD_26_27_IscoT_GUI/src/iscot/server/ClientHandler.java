@@ -1,5 +1,6 @@
 package iscot.server;
 
+import iscot.enums.Type;
 import iscot.events.Event;
 import iscot.events.RegistrationEvent;
 
@@ -9,7 +10,6 @@ import java.io.ObjectInputStream;
 import java.io.ObjectOutputStream;
 import java.net.Socket;
 import java.util.UUID;
-
 
 public class ClientHandler implements Runnable{
     private final Socket socket;
@@ -37,7 +37,8 @@ public class ClientHandler implements Runnable{
 
             RegistrationEvent registration = (RegistrationEvent) obj;
 
-            if (registration.getArea() == null || registration.getType() == null) {
+            if (registration.getArea() == null || registration.getType() == null
+                    || registration.getType() == Type.DWC) {
                 out.writeObject("ERROR: Registo inválido");
                 out.flush();
 
