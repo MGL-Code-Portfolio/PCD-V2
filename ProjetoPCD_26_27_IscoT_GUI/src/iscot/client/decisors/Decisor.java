@@ -8,8 +8,8 @@ import iscot.enums.Type;
 import java.util.List;
 
 public class Decisor extends Client {
-    public Decisor(String serverAdress, int serverPort, Areas area) {
-        super(serverAdress, serverPort, area, Type.DECIDER);
+    public Decisor(String serverAddress, int serverPort, Areas area) {
+        super(serverAddress, serverPort, area, Type.DECIDER);
     }
 
     public List<Category> getCategories() {

@@ -41,17 +41,23 @@ public abstract class Client {
 
     protected abstract void createGUI();
 
-    public void connect() throws IOException{
+    private void connect() throws IOException{
         socket = new Socket(serverAddress, serverPort);
 
         out = new ObjectOutputStream(socket.getOutputStream());
         out.flush();
 
         in = new ObjectInputStream(socket.getInputStream());
-            System.out.println("ligado ao servidor " + serverAddress + ":" + serverPort);
+            System.out.println("Ligado ao servidor " + serverAddress + ":" + serverPort);
     }
 
-    public void register() throws IOException, ClassNotFoundException {
+    private void disconnect() throws IOException {
+        if (socket != null && !socket.isClosed()) {
+            socket.close();
+        }
+    }
+
+    private void register() throws IOException, ClassNotFoundException {
         RegistrationEvent event = new RegistrationEvent(area, type, getCategories());
 
         out.writeObject(event);
@@ -70,30 +76,19 @@ public abstract class Client {
     }
 
     public synchronized void sendEvent(Event event) throws IOException {
-        if (socket == null || socket.isClosed()
-                || out == null || deviceId == null) {
-
-            throw new IOException(
-                    "Cliente não está ligado ou registado.");
-        }
-
         out.writeObject(event);
         out.flush();
 
         System.out.println("Evento enviado: " + event);
     }
 
-
     private void receiveEvents() {
         try {
             while (!socket.isClosed()) {
-
                 Object obj = in.readObject();
 
                 if (obj instanceof Event event) {
                     System.out.println("Evento recebido: " + event);
-
-                    handleEvent(event);
                 } else {
                     System.out.println("Mensagem desconhecida: " + obj);
                 }
@@ -111,16 +106,6 @@ public abstract class Client {
             } catch (IOException e) {
                 System.err.println("Erro ao fechar ligação: " + e.getMessage());
             }
-        }
-    }
-
-    protected void handleEvent(Event event){
-        System.out.println("A processar evento: " + event);
-    }
-
-    public void disconnect() throws IOException {
-        if (socket != null && !socket.isClosed()) {
-            socket.close();
         }
     }
 
