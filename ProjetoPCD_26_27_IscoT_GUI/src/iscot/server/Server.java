@@ -3,9 +3,6 @@ package iscot.server;
 import iscot.enums.Areas;
 import iscot.enums.Category;
 import iscot.enums.Type;
-import iscot.events.Event;
-import iscot.events.high_level.HighLevelOrderEvent;
-import iscot.events.sensor_events.SensorEvent;
 
 import java.io.IOException;
 import java.net.ServerSocket;

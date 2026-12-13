@@ -4,6 +4,7 @@ import iscot.client.actuators.AirConditioner;
 import iscot.client.actuators.Irrigator;
 import iscot.client.actuators.Lamp;
 import iscot.client.actuators.Ventilator;
+import iscot.client.decisors.Decisor;
 import iscot.client.sensors.GroundMoistureSensor;
 import iscot.client.sensors.HumiditySensor;
 import iscot.client.sensors.LightSensor;
@@ -26,6 +27,7 @@ public class Launcher {
             case "Irrigator" -> new Irrigator(serverAddress, serverPort, area);
             case "Lamp" -> new Lamp(serverAddress, serverPort, area);
             case "Ventilator" -> new Ventilator(serverAddress, serverPort, area);
+            case "Decisor" -> new Decisor(serverAddress, serverPort, area);
             case "GroundMoistureSensor" -> new GroundMoistureSensor(serverAddress, serverPort, area);
             case "HumiditySensor" -> new HumiditySensor(serverAddress, serverPort, area);
             case "LightSensor" -> new LightSensor(serverAddress, serverPort, area);

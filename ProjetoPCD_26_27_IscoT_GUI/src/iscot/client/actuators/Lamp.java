@@ -6,8 +6,8 @@ import javax.swing.JComponent;
 import iscot.client.gui.LightIcon;
 import iscot.enums.Areas;
 import iscot.enums.Category;
-import iscot.events.Event;
 import iscot.events.high_level.AreaLightingOrderEvent;
+import iscot.events.high_level.HighLevelOrderEvent;
 
 import java.util.List;
 
@@ -33,19 +33,16 @@ public class Lamp extends Actuator {
         return "Lâmpada";
     }
 
-    //Isto permite que a mesma Lamp consiga receber diferentes objetos, mas apenas reaja aos eventos
-    // de iluminação destinados à sua área.
     @Override
-    protected void handleEvent(Event event) {
-        if (event instanceof AreaLightingOrderEvent order
-                && order.getArea() == getArea()) {
+    protected void handleOrder(HighLevelOrderEvent order) {
+        if (order instanceof AreaLightingOrderEvent lighting) {
+            lamp.setLigada(lighting.getIsOn());
 
-            javax.swing.SwingUtilities.invokeLater(() -> {
-                if (lamp != null) {
-                    lamp.setLigada(order.getIsOn());
-                    lamp.repaint();
-                }
-            });
+            if(lighting.getIsOn()) {
+                addToHistory("Lâmpada ligada");
+            } else {
+                addToHistory("Lâmpada desligada");
+            }
         }
     }
 }

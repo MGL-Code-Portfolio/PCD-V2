@@ -1,6 +1,5 @@
 package iscot.client.sensors;
 
-import iscot.client.gui.SensorControl;
 import iscot.enums.Areas;
 import iscot.enums.Category;
 import iscot.events.sensor_events.LightSensorEvent;
@@ -14,10 +13,12 @@ public class LightSensor extends Sensor {
         super(serverAddress, serverPort, area);
     }
 
+    @Override
     public List<Category> getCategories() {
         return List.of(Category.LIGHT);
     }
 
+    @Override
     protected SensorEvent createSensorEvent(double value) {
         return new LightSensorEvent(getArea(), value);
     }
@@ -29,6 +30,6 @@ public class LightSensor extends Sensor {
 
     protected void createGUI() {
         super.createGUI("Luz", "☀", "lux",
-                0, 2000, 10, 30);
+                0, 2000, 10, 300);
     }
 }

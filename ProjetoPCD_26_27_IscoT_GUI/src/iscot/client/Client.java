@@ -32,14 +32,14 @@ public abstract class Client {
         this.type = type;
     }
 
-    public String getServerAddress() { return serverAddress; }
-    public int getServerPort() { return serverPort; }
     public Areas getArea() { return area; }
     public Type getType() { return type; }
-    public String getDeviceId(){ return deviceId; }
+
     protected abstract List<Category> getCategories();
 
     protected abstract void createGUI();
+
+    protected void handleEvent(Event event) {}
 
     private void connect() throws IOException{
         socket = new Socket(serverAddress, serverPort);
@@ -48,7 +48,7 @@ public abstract class Client {
         out.flush();
 
         in = new ObjectInputStream(socket.getInputStream());
-            System.out.println("Ligado ao servidor " + serverAddress + ":" + serverPort);
+        System.out.println("Ligado ao servidor " + serverAddress + ":" + serverPort);
     }
 
     private void disconnect() throws IOException {
@@ -65,8 +65,7 @@ public abstract class Client {
 
         Object response = in.readObject();
 
-        if (response instanceof String id && !id.isBlank()
-                && !id.startsWith("ERROR:")) {
+        if (response instanceof String id && !id.isBlank() && !id.startsWith("ERROR:")) {
             deviceId = id;
 
             System.out.println("Dispositivo registado com ID: " + deviceId);
@@ -78,6 +77,7 @@ public abstract class Client {
     public synchronized void sendEvent(Event event) throws IOException {
         out.writeObject(event);
         out.flush();
+        out.reset();
 
         System.out.println("Evento enviado: " + event);
     }
@@ -89,6 +89,7 @@ public abstract class Client {
 
                 if (obj instanceof Event event) {
                     System.out.println("Evento recebido: " + event);
+                    handleEvent(event);
                 } else {
                     System.out.println("Mensagem desconhecida: " + obj);
                 }
@@ -121,12 +122,6 @@ public abstract class Client {
 
         } catch (IOException | ClassNotFoundException e) {
             System.err.println("Erro ao iniciar cliente: " + e.getMessage());
-
-            try {
-                disconnect();
-            } catch (IOException ex) {
-                System.err.println("Erro ao fechar ligação: " + ex.getMessage());
-            }
         }
     }
 }
