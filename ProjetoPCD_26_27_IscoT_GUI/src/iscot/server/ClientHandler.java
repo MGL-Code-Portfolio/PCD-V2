@@ -55,12 +55,12 @@ public class ClientHandler implements Runnable {
                 if(obj instanceof SensorEvent se) {
                     server.getTopic(Server.topicKey(se.getCategory(), Type.SENSOR, se.getArea())).publish(se);
                 } else if (obj instanceof HighLevelOrderEvent hoe) {
-                    server.getTopic(Server.topicKey(hoe.getCategory(), Type.SENSOR, hoe.getArea())).publish(hoe);
+                    server.getTopic(Server.topicKey(hoe.getCategory(), Type.DECIDER, hoe.getArea())).publish(hoe);
                 }
             }
 
         } catch (Exception e) {
-            System.out.println("Cliente desligado: " + this);
+            System.out.println("Cliente desligado: " + this + ", " + e.getMessage());
         } finally {
             for(Topic topic : subscribedTopics){
                 topic.unsubscribe(this);

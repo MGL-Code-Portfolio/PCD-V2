@@ -20,7 +20,7 @@ public class Topic {
     }
 
     public void start() {
-        new Thread(this::sendNotificationToAllSubscribers, "Topic " + key).start();
+        new Thread(this::run, "Topic " + key).start();
     }
 
     public synchronized void publish(Event e) {
@@ -51,7 +51,7 @@ public class Topic {
         queue.remove();
     }
 
-    private void sendNotificationToAllSubscribers() {
+    private void run() {
         try {
             while(true) {
                 Event event = waitForHead();

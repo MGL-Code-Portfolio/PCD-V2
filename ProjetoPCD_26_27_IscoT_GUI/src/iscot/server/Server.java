@@ -25,7 +25,8 @@ public class Server {
             for (Type type : List.of(Type.SENSOR, Type.DECIDER)) {
                 for (Areas area : Areas.values()) {
                     String key = topicKey(cat, type, area);
-                    topics.put(key, new Topic(key));
+                    Topic topic = new Topic(key);
+                    topics.put(key, topic);
                 }
             }
         }
@@ -37,18 +38,6 @@ public class Server {
 
     public Topic getTopic(String key) {
         return topics.get(key);
-    }
-
-    public Topic getTopicFor(Event event) {
-        Category category;
-        if(event instanceof SensorEvent sensorEvent) {
-            category = sensorEvent.getCategory();
-        } else if (event instanceof HighLevelOrderEvent orderEvent) {
-            category = orderEvent.getCategory();
-        } else {
-            throw new IllegalArgumentException("Invalid event type" + event);
-        }
-        return getTopic(topicKey(category, event.getType(), event.getArea()));
     }
 
     public synchronized String newDeviceId() {
@@ -76,7 +65,7 @@ public class Server {
         try {
             new Server().startServing();
         } catch (IOException e) {
-            System.err.println("Erro ao inicializar o servidor.");
+            System.err.println("Erro ao inicializar o servidor, " + e.getMessage());
         }
     }
 }
