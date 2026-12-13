@@ -11,11 +11,11 @@ import java.util.Queue;
 public class Topic {
     private static final int WAIT_PERIOD = 5000;
 
-    private final TopicKey key;
+    private final String key;
     private final Queue<Event> queue = new LinkedList<>();
     private final List<ClientHandler> subscribers = new LinkedList<>();
 
-    public Topic(TopicKey key) {
+    public Topic(String key) {
         this.key = key;
     }
 
