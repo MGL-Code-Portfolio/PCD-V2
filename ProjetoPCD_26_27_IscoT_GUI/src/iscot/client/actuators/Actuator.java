@@ -27,9 +27,10 @@ public abstract class Actuator extends Client {
 
     protected abstract void handleOrder(HighLevelOrderEvent order);
 
+    @Override
     protected void handleEvent(Event event) {
         if(event instanceof HighLevelOrderEvent order) {
-            SwingUtilities.invokeLater(() -> handleEvent(order));
+            SwingUtilities.invokeLater(() -> handleOrder(order));
         }
     }
 
@@ -43,7 +44,7 @@ public abstract class Actuator extends Client {
         JScrollPane historyPanel = new JScrollPane(new JList<>(history));
         historyPanel.setPreferredSize(new Dimension(250, 120));
 
-        JFrame window = new JFrame(getActuatorName() + "em " + getArea());
+        JFrame window = new JFrame(getActuatorName() + " em " + getArea());
         window.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
 
         JPanel panel = new JPanel(new BorderLayout());
