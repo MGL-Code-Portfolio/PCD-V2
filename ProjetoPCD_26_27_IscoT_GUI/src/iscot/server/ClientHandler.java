@@ -3,7 +3,6 @@ package iscot.server;
 import iscot.enums.Areas;
 import iscot.enums.Category;
 import iscot.enums.Type;
-import iscot.events.Event;
 import iscot.events.RegistrationEvent;
 import iscot.events.high_level.HighLevelOrderEvent;
 import iscot.events.sensor_events.SensorEvent;
@@ -53,9 +52,10 @@ public class ClientHandler implements Runnable {
 
             while(true) {
                 Object obj = in.readObject();
-                if(obj instanceof SensorEvent || obj instanceof HighLevelOrderEvent) {
-                    Event event = (Event) obj;
-                    server.getTopic(TopicKey.of(event)).publish(event);
+                if(obj instanceof SensorEvent se) {
+                    server.getTopic(Server.topicKey(se.getCategory(), Type.SENSOR, se.getArea())).publish(se);
+                } else if (obj instanceof HighLevelOrderEvent hoe) {
+                    server.getTopic(Server.topicKey(hoe.getCategory(), Type.SENSOR, hoe.getArea())).publish(hoe);
                 }
             }
 
@@ -80,7 +80,7 @@ public class ClientHandler implements Runnable {
         }
 
         for (Category category : categories) {
-            Topic topic = server.getTopic(new TopicKey(category, source, area));
+            Topic topic = server.getTopic(Server.topicKey(category, source, area));
             topic.subscribe(this);
             subscribedTopics.add(topic);
         }

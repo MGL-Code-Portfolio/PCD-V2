@@ -3,6 +3,9 @@ package iscot.server;
 import iscot.enums.Areas;
 import iscot.enums.Category;
 import iscot.enums.Type;
+import iscot.events.Event;
+import iscot.events.high_level.HighLevelOrderEvent;
+import iscot.events.sensor_events.SensorEvent;
 
 import java.io.IOException;
 import java.net.ServerSocket;
@@ -14,22 +17,38 @@ import java.util.Map;
 public class Server {
     private static final int PORT = 12345;
 
-    private final Map<TopicKey, Topic> topics = new HashMap<>();
+    private final Map<String, Topic> topics = new HashMap<>();
     private int nextDeviceId = 1;
 
     public Server() {
         for (Category cat : Category.values()) {
             for (Type type : List.of(Type.SENSOR, Type.DECIDER)) {
-                for (Areas areas : Areas.values()) {
-                    TopicKey key = new TopicKey(cat, type, areas);
+                for (Areas area : Areas.values()) {
+                    String key = topicKey(cat, type, area);
                     topics.put(key, new Topic(key));
                 }
             }
         }
     }
 
-    public Topic getTopic(TopicKey key) {
+    public static String topicKey(Category cat, Type type, Areas area) {
+        return cat + "/" + type + "/" + area;
+    }
+
+    public Topic getTopic(String key) {
         return topics.get(key);
+    }
+
+    public Topic getTopicFor(Event event) {
+        Category category;
+        if(event instanceof SensorEvent sensorEvent) {
+            category = sensorEvent.getCategory();
+        } else if (event instanceof HighLevelOrderEvent orderEvent) {
+            category = orderEvent.getCategory();
+        } else {
+            throw new IllegalArgumentException("Invalid event type" + event);
+        }
+        return getTopic(topicKey(category, event.getType(), event.getArea()));
     }
 
     public synchronized String newDeviceId() {
