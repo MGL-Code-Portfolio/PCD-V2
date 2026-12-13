@@ -2,13 +2,14 @@
 package iscot.client.actuators;
 
 import java.awt.BorderLayout;
-
+import java.util.List;
 import javax.swing.JComponent;
 import javax.swing.JFrame;
 import javax.swing.JPanel;
 
 import iscot.client.Client;
 import iscot.enums.Areas;
+import iscot.enums.Category;
 import iscot.enums.Type;
 
 public abstract class Actuator extends Client {
@@ -20,6 +21,8 @@ public abstract class Actuator extends Client {
     protected abstract JComponent createComponent();
 
     protected abstract String getActuatorName();
+
+    //protected abstract void handleOrder();
 
     public void createGUI() {
         JFrame janela = new JFrame(getActuatorName());

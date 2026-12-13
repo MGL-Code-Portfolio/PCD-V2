@@ -1,6 +1,7 @@
 package iscot.client;
 
 import iscot.enums.Areas;
+import iscot.enums.Category;
 import iscot.enums.Type;
 import iscot.events.Event;
 import iscot.events.RegistrationEvent;
@@ -12,6 +13,7 @@ import java.io.ObjectInputStream;
 import java.io.ObjectOutputStream;
 import java.net.Socket;
 import java.net.SocketException;
+import java.util.List;
 
 public abstract class Client {
     private String serverAddress;
@@ -34,7 +36,8 @@ public abstract class Client {
     public int getServerPort() { return serverPort; }
     public Areas getArea() { return area; }
     public Type getType() { return type; }
-    public String getDeviceId(){ return deviceId;}
+    public String getDeviceId(){ return deviceId; }
+    protected abstract List<Category> getCategories();
 
     protected abstract void createGUI();
 
@@ -49,7 +52,7 @@ public abstract class Client {
     }
 
     public void register() throws IOException, ClassNotFoundException {
-        RegistrationEvent event = new RegistrationEvent(area, type);
+        RegistrationEvent event = new RegistrationEvent(area, type, getCategories());
 
         out.writeObject(event);
         out.flush();

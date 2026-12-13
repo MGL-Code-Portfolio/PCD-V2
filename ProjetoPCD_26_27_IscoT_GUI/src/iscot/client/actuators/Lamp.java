@@ -5,14 +5,21 @@ import javax.swing.JComponent;
 
 import iscot.client.gui.LightIcon;
 import iscot.enums.Areas;
+import iscot.enums.Category;
 import iscot.events.Event;
 import iscot.events.high_level.AreaLightingOrderEvent;
+
+import java.util.List;
 
 public class Lamp extends Actuator {
     private LightIcon lamp;
 
     public Lamp(String serverAddress, int serverPort, Areas area) {
         super(serverAddress, serverPort, area);
+    }
+
+    public List<Category> getCategories() {
+        return List.of(Category.LIGHT);
     }
 
     @Override

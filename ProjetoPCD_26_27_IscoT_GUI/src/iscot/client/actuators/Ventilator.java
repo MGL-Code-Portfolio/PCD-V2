@@ -5,12 +5,19 @@ import javax.swing.JComponent;
 
 import iscot.enums.Areas;
 import iscot.client.gui.VentilatorIcon;
+import iscot.enums.Category;
+
+import java.util.List;
 
 public class Ventilator extends Actuator {
 	private VentilatorIcon ventilator;
 
 	public Ventilator(String serverAddress, int serverPort, Areas area) {
 		super(serverAddress, serverPort, area);
+	}
+
+	public List<Category> getCategories() {
+		return List.of(Category.HUMIDITY);
 	}
 
 	@Override

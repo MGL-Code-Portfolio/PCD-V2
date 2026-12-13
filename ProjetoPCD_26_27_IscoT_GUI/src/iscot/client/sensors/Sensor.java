@@ -29,7 +29,7 @@ public abstract class Sensor extends Client {
         }
     }
 
-    protected void createSensorWindow(String name, String icon, String unit,
+    protected void createGUI(String name, String icon, String unit,
                                       double min, double max, double step, double initial) {
         JFrame window = new JFrame(name + " em " + getArea());
         window.setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);

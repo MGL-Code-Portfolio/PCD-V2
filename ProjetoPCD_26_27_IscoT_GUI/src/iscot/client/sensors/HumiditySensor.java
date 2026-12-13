@@ -1,11 +1,13 @@
 package iscot.client.sensors;
 
 import java.awt.BorderLayout;
+import java.util.List;
 import javax.swing.JFrame;
 import javax.swing.JPanel;
 
 import iscot.client.gui.SensorControl;
 import iscot.enums.Areas;
+import iscot.enums.Category;
 import iscot.events.sensor_events.GroundMoistureSensorEvent;
 import iscot.events.sensor_events.HumiditySensorEvent;
 import iscot.events.sensor_events.SensorEvent;
@@ -14,6 +16,10 @@ public class HumiditySensor extends Sensor {
 
 	public HumiditySensor(String serverAddress, int serverPort, Areas area) {
 		super(serverAddress, serverPort, area);
+	}
+
+	public List<Category> getCategories() {
+		return List.of(Category.HUMIDITY);
 	}
 
 	protected SensorEvent createSensorEvent(double value) {
@@ -27,7 +33,7 @@ public class HumiditySensor extends Sensor {
 
 	@Override
 	protected void createGUI() {
-		createSensorWindow("Humidade", "\uD83D\uDCA7", "%",
+		super.createGUI("Humidade", "\uD83D\uDCA7", "%",
 				0, 2000, 10, 30);
 	}
 }
