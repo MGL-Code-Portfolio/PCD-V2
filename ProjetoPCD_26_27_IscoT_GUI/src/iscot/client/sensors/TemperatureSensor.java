@@ -1,6 +1,5 @@
 package iscot.client.sensors;
 
-import iscot.client.gui.SensorControl;
 import iscot.enums.Areas;
 import iscot.enums.Category;
 import iscot.events.sensor_events.SensorEvent;
@@ -14,22 +13,19 @@ public class TemperatureSensor extends Sensor {
         super(serverAddress, serverPort, area);
     }
 
+    @Override
     public List<Category> getCategories() {
         return List.of(Category.TEMPERATURE);
     }
 
+    @Override
     protected SensorEvent createSensorEvent(double value) {
         return new TemperatureSensorEvent(getArea(), value);
     }
 
     @Override
-    protected void onValueChanged(double temperature) {
-        super.onValueChanged(temperature);
-    }
-
-    @Override
     protected void createGUI() {
         super.createGUI("Temperatura", "\uD83C\uDF21", "ºC",
-                0, 2000, 10, 30);
+                0, 40, 0.5, 20);
     }
 }

@@ -25,26 +25,21 @@ public abstract class Sensor extends Client {
         try {
             sendEvent(event);
         } catch (IOException e) {
-            throw new RuntimeException(e);
+            System.err.println("Error ao enviar leitura para o server: " + e.getMessage());
         }
     }
 
     protected void createGUI(String name, String icon, String unit,
                                       double min, double max, double step, double initial) {
-        JFrame window = new JFrame(name + " em " + getArea());
-        window.setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);
-
-        JPanel panel = new JPanel();
-        panel.setLayout(new BorderLayout());
         SensorControl sensorControl = new SensorControl(icon, name + " - " + getArea(), unit,
                 min, max, step, initial,
                 this::onValueChanged);
-        panel.add(sensorControl, BorderLayout.CENTER);
 
-        window.setContentPane(panel);
-        window.setLocation(600, 400);
+        JFrame window = new JFrame(name + " em " + getArea());
+        window.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+
+        window.setContentPane(sensorControl);
         window.pack();
-        window.setMinimumSize(window.getSize());
         window.setVisible(true);
     }
 }

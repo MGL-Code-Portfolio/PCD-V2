@@ -6,6 +6,8 @@ import javax.swing.JComponent;
 import iscot.enums.Areas;
 import iscot.client.gui.VentilatorIcon;
 import iscot.enums.Category;
+import iscot.events.high_level.AreaVentilationOrderEvent;
+import iscot.events.high_level.HighLevelOrderEvent;
 
 import java.util.List;
 
@@ -29,5 +31,18 @@ public class Ventilator extends Actuator {
 	@Override
 	protected String getActuatorName() {
 		return "Ventilador";
+	}
+
+	@Override
+	protected void handleOrder(HighLevelOrderEvent order) {
+		if (order instanceof AreaVentilationOrderEvent ventilation) {
+			ventilator.setLigado(ventilation.getIsOn());
+
+			if(ventilation.getIsOn()) {
+				addToHistory("Ventilador ligado");
+			} else {
+				addToHistory("Ventilador desligado");
+			}
+		}
 	}
 }

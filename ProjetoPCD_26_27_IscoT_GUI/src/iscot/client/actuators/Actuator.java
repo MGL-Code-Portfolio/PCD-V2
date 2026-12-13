@@ -1,18 +1,21 @@
 
 package iscot.client.actuators;
 
-import java.awt.BorderLayout;
-import java.util.List;
-import javax.swing.JComponent;
-import javax.swing.JFrame;
-import javax.swing.JPanel;
+import java.awt.*;
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
+import javax.swing.*;
 
 import iscot.client.Client;
 import iscot.enums.Areas;
-import iscot.enums.Category;
 import iscot.enums.Type;
+import iscot.events.Event;
+import iscot.events.high_level.HighLevelOrderEvent;
 
 public abstract class Actuator extends Client {
+    private static final DateTimeFormatter DTF = DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm:ss");
+
+    private final DefaultListModel<String> history = new DefaultListModel<>();
 
     protected Actuator(String serverAddress, int serverPort, Areas area) {
         super(serverAddress, serverPort, area, Type.ACTUATOR);
@@ -22,24 +25,34 @@ public abstract class Actuator extends Client {
 
     protected abstract String getActuatorName();
 
-    //protected abstract void handleOrder();
+    protected abstract void handleOrder(HighLevelOrderEvent order);
+
+    protected void handleEvent(Event event) {
+        if(event instanceof HighLevelOrderEvent order) {
+            SwingUtilities.invokeLater(() -> handleEvent(order));
+        }
+    }
+
+    protected void addToHistory(String action) {
+        String line = action + " - " + LocalDateTime.now().format(DTF);
+        history.addElement(line);
+        System.out.println(line);
+    }
 
     public void createGUI() {
-        JFrame janela = new JFrame(getActuatorName());
+        JScrollPane historyPanel = new JScrollPane(new JList<>(history));
+        historyPanel.setPreferredSize(new Dimension(250, 120));
 
-        janela.setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);
+        JFrame window = new JFrame(getActuatorName() + "em " + getArea());
+        window.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
 
-        JPanel painel = new JPanel(new BorderLayout());
-
-        // Obtém o componente da classe filha
+        JPanel panel = new JPanel(new BorderLayout());
         JComponent component = createComponent();
+        panel.add(component, BorderLayout.CENTER);
+        panel.add(historyPanel, BorderLayout.SOUTH);
 
-        painel.add(component, BorderLayout.CENTER);
-
-        janela.setContentPane(painel);
-        janela.pack();
-        janela.setMinimumSize(janela.getSize());
-        janela.setLocation(600, 400);
-        janela.setVisible(true);
+        window.setContentPane(panel);
+        window.pack();
+        window.setVisible(true);
     }
 }
