@@ -1,107 +1,99 @@
 package iscot.server;
 
+import iscot.enums.Areas;
+import iscot.enums.Category;
+import iscot.enums.Type;
 import iscot.events.Event;
 import iscot.events.RegistrationEvent;
+import iscot.events.high_level.HighLevelOrderEvent;
+import iscot.events.sensor_events.SensorEvent;
 
-import java.io.EOFException;
 import java.io.IOException;
 import java.io.ObjectInputStream;
 import java.io.ObjectOutputStream;
 import java.net.Socket;
-import java.util.UUID;
+import java.util.ArrayList;
+import java.util.List;
 
-
-public class ClientHandler implements Runnable{
-
+public class ClientHandler implements Runnable {
+    private final Server server;
     private final Socket socket;
+    private ObjectInputStream in;
+    private ObjectOutputStream out;
 
-    public ClientHandler(Socket socket){
+    private String deviceId;
+    private Type type;
+    private Areas area;
+    private final List<Topic> subscribedTopics = new ArrayList<>();
+
+    public ClientHandler(Server server, Socket socket) {
+        this.server = server;
         this.socket = socket;
     }
 
     @Override
     public void run(){
-
-        try (Socket connection = socket){
-
-            ObjectOutputStream out = new ObjectOutputStream(connection.getOutputStream());
-
+        try (socket){
+            out = new ObjectOutputStream(socket.getOutputStream());
             out.flush();
 
-            ObjectInputStream in = new ObjectInputStream(connection.getInputStream());
+            in = new ObjectInputStream(socket.getInputStream());
 
-            Object obj = in.readObject();
-
-            if (!(obj instanceof RegistrationEvent)) {
-
-                out.writeObject("ERROR: Registo inválido");
-                out.flush();
-
+            if(!(in.readObject() instanceof RegistrationEvent registration)) {
                 return;
             }
 
-            RegistrationEvent registration =
-                    (RegistrationEvent) obj;
+            type = registration.getType();
+            area = registration.getArea();
+            deviceId = server.newDeviceId();
+            sendObject(deviceId);
+            System.out.println("Registado " + this);
 
-            if (registration.getArea() == null
-                    || registration.getType() == null) {
+            subscribe(registration.getCategories());
 
-                out.writeObject("ERROR: Registo inválido");
-                out.flush();
-
-                return;
-            }
-
-            String deviceId =
-                    UUID.randomUUID().toString();
-
-            System.out.println(
-                    "Novo dispositivo registado!");
-
-            System.out.println(registration);
-            System.out.println("ID: " + deviceId);
-
-            out.writeObject(deviceId);
-            out.flush();
-
-            // FASE 5 - Receber eventos
-            while (true) {
-
-                Object message = in.readObject();
-
-                if (message instanceof Event) {
-
-                    Event event = (Event) message;
-
-                    System.out.println(
-                            "Evento recebido do cliente " +
-                                    deviceId + ": " + event);
-
-                    // Teste temporário:
-                    // devolver o evento ao mesmo cliente
-                    out.writeObject(event);
-                    out.flush();
-
-                    System.out.println(
-                            "Evento devolvido ao cliente " +
-                                    deviceId);
-
-                } else {
-
-                    System.out.println(
-                            "Mensagem desconhecida recebida.");
+            while(true) {
+                Object obj = in.readObject();
+                if(obj instanceof SensorEvent || obj instanceof HighLevelOrderEvent) {
+                    Event event = (Event) obj;
+                    server.getTopic(TopicKey.of(event)).publish(event);
                 }
             }
 
-        } catch (EOFException e) {
-
-            System.out.println("Cliente desligado.");
-
-        } catch (IOException | ClassNotFoundException e) {
-
-            System.err.println(
-                    "Erro na ligação: " +
-                            e.getMessage());
+        } catch (Exception e) {
+            System.out.println("Cliente desligado: " + this);
+        } finally {
+            for(Topic topic : subscribedTopics){
+                topic.unsubscribe(this);
+            }
         }
+    }
+
+    private void subscribe(List<Category> categories) {
+        Type source = switch (type) {
+            case DECIDER -> Type.SENSOR;
+            case ACTUATOR -> Type.DECIDER;
+            default -> null;
+        };
+
+        if(source == null) {
+            return;
+        }
+
+        for (Category category : categories) {
+            Topic topic = server.getTopic(new TopicKey(category, source, area));
+            topic.subscribe(this);
+            subscribedTopics.add(topic);
+        }
+    }
+
+    public synchronized void sendObject(Object obj) throws IOException {
+        out.writeObject(obj);
+        out.flush();
+        out.reset();
+    }
+
+    @Override
+    public String toString(){
+        return "ClientHandler: " + type + ", " + area + ", de id " + deviceId;
     }
 }

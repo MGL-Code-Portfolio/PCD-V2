@@ -1,6 +1,7 @@
 package iscot.events.high_level;
 
 import iscot.enums.Areas;
+import iscot.enums.Category;
 
 public class AreaLightingOrderEvent extends HighLevelOrderEvent {
     private boolean isOn;
@@ -11,6 +12,8 @@ public class AreaLightingOrderEvent extends HighLevelOrderEvent {
     }
 
     public boolean getIsOn() { return isOn; }
+
+    public Category getCategory() { return Category.LIGHT; }
 
     @Override
     public String toString() {

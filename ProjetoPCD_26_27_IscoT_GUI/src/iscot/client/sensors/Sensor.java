@@ -8,21 +8,28 @@ import iscot.events.sensor_events.SensorEvent;
 
 import javax.swing.*;
 import java.awt.*;
+import java.io.IOException;
 
 public abstract class Sensor extends Client {
+
     protected Sensor(String serverAddress, int serverPort, Areas area) {
         super(serverAddress, serverPort, area, Type.SENSOR);
     }
 
-    protected abstract SensorControl createSensorControl();
     protected abstract SensorEvent createSensorEvent(double value);
 
     protected void onValueChanged(double value) {
         SensorEvent event = createSensorEvent(value);
         System.out.println(event);
+
+        try {
+            sendEvent(event);
+        } catch (IOException e) {
+            throw new RuntimeException(e);
+        }
     }
 
-    protected void createSensorWindow(String name, String icon, String unit,
+    protected void createGUI(String name, String icon, String unit,
                                       double min, double max, double step, double initial) {
         JFrame window = new JFrame(name + " em " + getArea());
         window.setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);

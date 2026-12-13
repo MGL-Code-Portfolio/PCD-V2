@@ -5,15 +5,19 @@ import javax.swing.JComponent;
 
 import iscot.enums.Areas;
 import iscot.client.gui.IrrigationIcon;
+import iscot.enums.Category;
+
+import java.util.List;
 
 public class Irrigator extends Actuator {
-
     private IrrigationIcon irrigator;
 
-    public Irrigator(String serverAddress,
-                     int serverPort,
-                     Areas area) {
+    public Irrigator(String serverAddress, int serverPort, Areas area) {
         super(serverAddress, serverPort, area);
+    }
+
+    public List<Category> getCategories() {
+        return List.of(Category.GROUND_MOISTURE);
     }
 
     @Override
@@ -25,31 +29,5 @@ public class Irrigator extends Actuator {
     @Override
     protected String getActuatorName() {
         return "Irrigador";
-    }
-
-    @Override
-    protected void simulate() {
-        irrigator.setAtivo(true);
-        irrigator.repaint();
-
-        System.out.println("Rega ativada");
-    }
-
-    public static void main(String[] args) {
-
-        if (args.length != 3) {
-            System.err.println("Invalid arguments!");
-            return;
-        }
-
-        Areas area = Areas.valueOf(args[2]);
-
-        Irrigator irrigator = new Irrigator(
-                args[0],
-                Integer.parseInt(args[1]),
-                area
-        );
-
-        irrigator.createGUI();
     }
 }

@@ -26,10 +26,10 @@ public class Launcher {
             case "Irrigator" -> new Irrigator(serverAddress, serverPort, area);
             case "Lamp" -> new Lamp(serverAddress, serverPort, area);
             case "Ventilator" -> new Ventilator(serverAddress, serverPort, area);
-            case "GroundMoistureSensor" -> new GroundMoistureSensor(serverAddress, serverPort, area, 0);
-            case "HumiditySensor" -> new HumiditySensor(serverAddress, serverPort, area, 0);
-            case "LightSensor" -> new LightSensor(serverAddress, serverPort, area, 0);
-            case "TemperatureSensor" -> new TemperatureSensor(serverAddress, serverPort, area, 0);
+            case "GroundMoistureSensor" -> new GroundMoistureSensor(serverAddress, serverPort, area);
+            case "HumiditySensor" -> new HumiditySensor(serverAddress, serverPort, area);
+            case "LightSensor" -> new LightSensor(serverAddress, serverPort, area);
+            case "TemperatureSensor" -> new TemperatureSensor(serverAddress, serverPort, area);
 
             default -> null;
         };
